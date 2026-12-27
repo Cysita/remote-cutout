@@ -2,13 +2,13 @@
 
 **Make a paper cover that shows just the remote buttons someone uses.** Choose the buttons together, cut out the openings and keep the familiar handset.
 
-[简体中文](#简体中文) · [Sample A4 PDF](examples/remote-cutout-A4.pdf) · [Practice image](examples/practice.jpg) · [Mobile view](docs/mobile.png)
+[**Open the editor**](https://cysita.github.io/remote-cutout/) · [**Download offline ZIP**](https://github.com/Cysita/remote-cutout/releases/download/v1.0.0/remote-cutout-offline.zip) · [简体中文](#简体中文) · [Sample A4 PDF](examples/remote-cutout-A4.pdf) · [Practice image](examples/practice.jpg) · [Mobile view](docs/mobile.png)
 
 ![The working editor with six openings marked on a busy remote on the left. The cover on the right leaves power, volume, channel and mute visible.](docs/editor.png)
 
 ## Try it offline
 
-1. On GitHub, choose **Code → Download ZIP** and extract the folder.
+1. Extract the [offline ZIP](https://github.com/Cysita/remote-cutout/releases/download/v1.0.0/remote-cutout-offline.zip) and open the `remote-cutout` folder.
 2. Open **`index.html`** in a modern browser. Keep the files together. No build, account or network connection is needed.
 3. Tap **5** on the example, watch it appear through the cover, then try **Undo**. Choose **Print sheet** for a preview or **Download PDF** for a life-size pattern.
 
@@ -40,6 +40,7 @@ Paper hides controls visually. Buttons underneath can still be pressed. Use this
 
 ## Limits and privacy
 
+- The PDF dimensions have been checked in software. A physical print has yet to be tested. Measure both 50 mm rulers on your print before cutting.
 - One portrait sheet, with a rounded rectangular cover. Face width is 20–110 mm. Length starts at 40 mm and prints up to 267 mm on A4 or 249.4 mm on Letter. The editor flags larger lengths without shrinking the pattern. Pick a shorter area on the remote if needed.
 - Up to 48 rounded rectangles or ovals, at least 3 mm wide and tall. Labels are placed in free space around each opening. The PDF uses vector cuts and rulers with monochrome text rendered from local fonts. Text is not selectable. Check unfamiliar characters in the preview.
 - Photo processing, perspective correction and PDF creation happen in the tab. No analytics, external libraries, uploads or saved projects. Reloading clears edits. Switching photos or applying a new alignment clears undo history. **Realign** keeps relative cutout positions, so check them again.
@@ -72,11 +73,11 @@ Pass `--capture` to save screenshots and PDFs under `tmp/`. These are digital ch
 
 ## 简体中文
 
-下载仓库 ZIP 并解压，保持文件位置不变，双击 `index.html`，右上角切换为 **中文**。可以先试左侧示例，或选取[练习图](examples/practice.jpg)，按 **宽 56 毫米、长 180 毫米** 练习四角对齐。
+[在线试用](https://cysita.github.io/remote-cutout/)，或[下载离线包](https://github.com/Cysita/remote-cutout/releases/download/v1.0.0/remote-cutout-offline.zip)，完整解压后双击 `index.html`。在右上角切换为 **中文**。可以先试左侧示例，或选取[练习图](examples/practice.jpg)，按 **宽 56 毫米、长 180 毫米** 练习四角对齐。
 
 用自己的遥控器时，先量要覆盖的平面区域，再从正上方拍照。检查四个角，圆角按直边延长线的交点定位。轻点按键添加开孔，拖动调整，也能直接输入尺寸和中心位置。照片仅在本地处理，刷新会清空编辑。
 
-下载 PDF 后选择匹配的纸张，按 **实际大小（100%）** 打印，关闭适合页面。用尺量横竖两条标尺，均为 **50 毫米** 再剪。先剪掉带 × 的孔，再剪外框。先试套，确认按键能回弹、信号窗无遮挡。纸罩只能遮住按键，下面的按键仍可能被按到。
+本版已核对 PDF 尺寸，尚未实物试印。下载 PDF 后选择匹配的纸张，按 **实际大小（100%）** 打印，关闭适合页面。用尺量横竖两条标尺，均为 **50 毫米** 再剪。先剪掉带 × 的孔，再剪外框。先试套，确认按键能回弹、信号窗无遮挡。纸罩只能遮住按键，下面的按键仍可能被按到。
 
 [手机对齐示意](docs/alignment-zh.png) · [A4 示例纸样](examples/remote-cutout-A4.pdf)
 
@@ -84,4 +85,4 @@ Pass `--capture` to save screenshots and PDFs under `tmp/`. These are digital ch
 
 [Equip2Adapt](https://equip2adapt.com/blog/remote-controls/) illustrates the paper-cover idea. Related projects include [remote-practice](https://github.com/jazzkill20/remote-practice) for rehearsing remote use and [ha-remote-designer](https://github.com/tgermer/ha-remote-designer) for designing button labels. Remote Cutout builds a cut-through cover from your own measurements and photo. The example handset and practice image are original illustrations.
 
-[MIT License](LICENSE) · Cysita
+[MIT License](LICENSE) · Cysita · Includes the original handset illustration and practice image.
