@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Remote Cutout · Printable remote covers</title>
+  <meta name="description" content="Make a paper cover that reveals just the buttons you use. Align a photo locally and export a life-size PDF.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="src/geometry.js"></script>
+  <script defer src="src/sample.js"></script>
+  <script defer src="src/pattern.js"></script>
+  <script defer src="src/ui.js"></script>
+  <script defer src="src/edges.js"></script>
+  <script defer src="src/photo.js"></script>
+  <script defer src="src/view.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><h1><img alt="" src="mark.svg" width="38" height="38">Remote Cutout</h1><span data-zh="可打印的遥控器纸罩">Printable remote covers</span></div>
+    <div class="actions">
+      <button id="help" class="bare" title="How to use" data-title="使用指南"><i data-i="book"></i><span class="wide" data-zh="使用指南">How to use</span></button>
+      <button id="locale" class="bare"><i data-i="world"></i><span data-zh="EN">中文</span></button>
+      <button id="download" class="primary" title="Download PDF" data-title="下载 PDF"><i data-i="download"></i><span class="wide" data-zh="下载 PDF">Download PDF</span><span class="narrow">PDF</span></button>
+    </div>
+  </header>
+  <noscript>This editor needs JavaScript. Open index.html in a browser with scripts enabled.</noscript>
+  <main>
+    <section class="source rail">
+      <div class="row">
+        <h2 data-zh="遥控器">Remote</h2>
+        <button id="example" class="link" data-zh="重置示例">Reset example</button>
+      </div>
+      <div class="setup">
+        <button class="lime" id="pick"><i data-i="camera"></i><span data-zh="选取照片">Choose photo</span></button>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="pair">
+          <label><span data-zh="宽度">Width</span><span class="unit"><input id="w" type="number" inputmode="decimal" min="20" max="110" step="0.1" required>mm</span></label>
+          <label><span data-zh="长度">Length</span><span class="unit"><input id="h" type="number" inputmode="decimal" min="40" max="330" step="0.1" required>mm</span></label>
+        </div>
+      </div>
+      <div class="row local">
+        <small><i data-i="lock"></i><span data-zh="照片只在本机处理">Photos stay on your device</span></small>
+        <button class="link" id="align" hidden data-zh="重新对齐">Realign</button>
+      </div>
+    </section>
+
+    <section class="mat" aria-label="Workspace" data-label="工作台">
+      <div class="tools">
+        <div class="group">
+          <button id="undo" title="Undo (Ctrl Z)" data-title="撤销 (Ctrl Z)"><i data-i="undo"></i></button>
+          <button id="redo" title="Redo (Ctrl Shift Z)" data-title="重做 (Ctrl Shift Z)"><i data-i="redo"></i></button>
+        </div>
+        <div class="group modes">
+          <button id="edit" aria-pressed="true"><i data-i="pencil"></i><span data-zh="编辑">Edit</span></button>
+          <button id="sheet" aria-pressed="false"><i data-i="sheet"></i><span data-zh="纸样">Print sheet</span></button>
+        </div>
+        <div class="group zoom">
+          <button id="less" title="Zoom out" data-title="缩小"><i data-i="minus"></i></button>
+          <button id="fit" title="Fit to view" data-title="适合窗口">Fit</button>
+          <button id="more" title="Zoom in" data-title="放大"><i data-i="plus"></i></button>
+        </div>
+      </div>
+      <div id="viewport">
+        <div id="bench">
+          <figure id="before">
+            <figcaption id="beforeTitle" data-zh="示例遥控器">Example remote</figcaption>
+            <div class="device">
+              <canvas id="editor" tabindex="0" aria-labelledby="beforeTitle" aria-describedby="hint keys selectionInfo"></canvas>
+              <div id="measureY"><span></span></div>
+              <div id="measureX"><span></span></div>
+            </div>
+          </figure>
+          <svg class="flow" width="74" height="28" viewBox="0 0 74 28" fill="none" aria-hidden="true">
+            <path d="M3 15Q30 -1 69 16M60 6L70 16L56 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <figure>
+            <figcaption data-zh="套上纸罩">With cover</figcaption>
+            <div class="device"><canvas id="after" role="img" aria-label="Cover preview" data-label="纸罩预览"></canvas></div>
+          </figure>
+        </div>
+        <div id="pageArea" hidden><canvas id="page" role="img" aria-label="PDF preview" data-label="纸样预览"></canvas></div>
+        <div id="unavailable" hidden><i data-i="sheet"></i><p></p><button id="back" class="primary" data-zh="继续编辑">Back to editor</button></div>
+      </div>
+      <div class="feedback">
+        <p id="hint"><i data-i="cursor"></i><span></span></p>
+        <div id="alert" role="alert" hidden></div>
+        <div class="reserve" id="spaceForGap" aria-hidden="true"></div>
+        <div class="reserve" id="spaceForLabel" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="inspector rail">
+      <div class="row">
+        <h2><span data-zh="开孔">Cutouts</span><span id="count"></span></h2>
+        <button class="add" id="add"><i data-i="plus"></i><span data-zh="添加开孔">Add cutout</span></button>
+      </div>
+      <p id="empty" hidden data-zh="轻点左侧遥控器上的按键，或添加开孔后填写位置。">Tap a button on the left remote or add a cutout and set its position.</p>
+      <div id="properties">
+        <div class="selection">
+          <select id="holes" aria-label="Selected cutout" data-label="选择开孔"></select>
+          <button id="copy" class="outline" title="Duplicate cutout" data-title="复制开孔"><i data-i="copy"></i></button>
+          <button id="remove" class="outline" title="Delete cutout" data-title="删除开孔"><i data-i="trash"></i></button>
+        </div>
+        <div class="switch" role="group" aria-label="Shape" data-label="形状">
+          <button id="rect" aria-pressed="false"><i data-i="rect"></i><span data-zh="圆角矩形">Rectangle</span></button>
+          <button id="oval" aria-pressed="true"><i data-i="oval"></i><span data-zh="椭圆">Oval</span></button>
+        </div>
+        <div class="pair">
+          <label><span data-zh="孔宽">Cutout width</span><span class="unit"><input type="number" id="cw" min="3" step="0.1" inputmode="decimal" required>mm</span></label>
+          <label><span data-zh="孔高">Cutout height</span><span class="unit"><input type="number" id="ch" min="3" step="0.1" inputmode="decimal" required>mm</span></label>
+        </div>
+        <label class="label"><span data-zh="纸罩上的文字（可选）">Printed label (optional)</span><input id="label" type="text" maxlength="24" autocomplete="off" spellcheck="false" dir="auto"></label>
+        <details id="position">
+          <summary><i data-i="chevron"></i><span data-zh="开孔中心位置">Center position</span></summary>
+          <div class="pair">
+            <label><span data-zh="距左边">From left</span><span class="unit"><input type="number" id="cx" step="0.05" inputmode="decimal" required>mm</span></label>
+            <label><span data-zh="距顶边">From top</span><span class="unit"><input type="number" id="cy" step="0.05" inputmode="decimal" required>mm</span></label>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="output rail">
+      <div class="row">
+        <h2 data-zh="纸张">Paper</h2>
+        <div class="switch" role="group" aria-label="Paper size" data-label="纸张尺寸">
+          <button id="A4" aria-pressed="true">A4</button>
+          <button id="Letter" aria-pressed="false">US Letter</button>
+        </div>
+      </div>
+      <small><i data-i="ruler"></i><span data-zh="按 100% 打印，核对两把 50 毫米标尺。">Print at 100%. Check both 50 mm rulers.</span></small>
+    </section>
+  </main>
+  <div id="note" role="status"></div>
+  <p id="selectionInfo" class="sr" aria-live="polite"></p>
+  <p class="sr" id="keys" data-zh="用方向键移动，按住 Shift 微调。可在开孔列表选取，使用添加、复制和删除按钮操作。">Move with arrow keys. Hold Shift for fine steps. Use the cutout list to select, add, duplicate or delete openings.</p>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="row"><h2 id="guideTitle" data-zh="做一张遥控器纸罩">Make a paper cover</h2><button class="bare" data-close title="Close" data-title="关闭"><i data-i="x"></i></button></div>
+    <ol>
+      <li><svg viewBox="0 0 80 88" aria-hidden="true">
+        <rect x="32" y="22" width="28" height="58" rx="5" fill="white"/>
+        <path d="M32 16V8m0 4h28m0-4v8M24 22H16m4 0v58m-4 0h8"/>
+        <circle cx="40" cy="30" r="3" fill="#fb8873"/>
+        <path d="M39 40h4m6 0h4M39 46h4m6 0h4M39 52h4m6 0h4"/>
+        <circle cx="46" cy="66" r="7" fill="#dafa78"/>
+      </svg><strong data-zh="量正面宽度与长度">Measure the flat face</strong>
+        <p data-zh="用毫米量出要覆盖的矩形区域。选用颜色反差大的素色背景，顶端朝上，正对按键拍摄，四周留白，避免广角和反光。">Measure the area to cover in millimeters. Use a plain, contrasting surface. Shoot from directly above with the top facing up and some room around the edges. Avoid glare and wide-angle lenses.</p></li>
+      <li><svg viewBox="0 0 80 88" aria-hidden="true">
+        <rect x="21" y="22" width="51" height="58" rx="14" fill="white"/>
+        <circle cx="37" cy="38" r="6" fill="#fb8873"/>
+        <path d="M32 54h9m11 0h9M32 63h9m11 0h9"/>
+        <path d="M21 5v78M5 22h70" stroke-dasharray="3 3"/>
+        <circle cx="21" cy="22" r="5" fill="#dafa78"/>
+      </svg><strong data-zh="对齐四角">Match the four corners</strong>
+        <p data-zh="移动四个点，围住实际量取的矩形。圆角处想象两条直边的交点。校正只适用于近似平面，无法消除曲面和镜头畸变。">Frame the area you measured. For rounded corners, follow the straight edges to their imaginary intersection. Correction assumes a flat surface. Curvature and lens distortion still affect fit.</p></li>
+      <li><svg viewBox="0 0 80 88" aria-hidden="true">
+        <rect x="13" y="9" width="54" height="70" rx="8" fill="white"/>
+        <circle cx="30" cy="27" r="7" fill="#fb8873"/>
+        <circle cx="30" cy="27" r="12" stroke-dasharray="4 3"/>
+        <circle cx="42" cy="39" r="4" fill="#dafa78"/>
+        <path d="M46 43l13 6-6 2-1 6z" fill="#dafa78"/>
+        <path d="M23 52h9m-9 9h9m13 0h9"/>
+      </svg><strong data-zh="一起选出常用按键">Choose buttons together</strong>
+        <p data-zh="在左图轻点添加，按住拖动可画框。拖动已有开孔来移动，拖右下角调整大小。只有示例能自动对准按键。建议先给按键每侧留约 1 毫米余量。">Tap on the left to add or drag to draw. Move existing cuts by dragging, resize with the bottom-right handle. Only the example snaps to keys. Try leaving about 1 mm around each button.</p>
+        <p data-zh="键盘可用开孔列表、位置输入框或聚焦左图后用方向键移动 1 毫米。按住 Shift 可移动 0.1 毫米。按 Delete 删除，Ctrl 或 ⌘ 配合 Z 撤销。">Use the cutout list and center fields, or focus the left remote and press arrows for 1 mm steps. Hold Shift for 0.1 mm. Delete removes the selected cutout. Ctrl or ⌘ Z undoes.</p></li>
+      <li><svg viewBox="0 0 80 88" aria-hidden="true">
+        <rect x="25" y="10" width="30" height="68" rx="4" fill="white"/>
+        <circle cx="35" cy="21" r="5" fill="#fb8873"/>
+        <rect x="8" y="39" width="64" height="14" rx="1" fill="#dafa78"/>
+        <path d="M15 39v7m5-7v4m5-4v7m5-7v4m5-4v7m5-7v4m5-4v7m5-7v4m5-4v7m5-7v4m5-4v7"/>
+        <path d="m35 65 4 4 7-8"/>
+      </svg><strong data-zh="先试印，再固定">Test before taping</strong>
+        <p data-zh="纸张与 PDF 一致，选择实际大小（100%），关闭适合页面。两条标尺都应是 50 毫米。先在桌面剪开带 × 的孔，再剪外框。轻放在遥控器上验对，检查按键回弹、信号窗和必要按键，再用可移胶带固定两侧。">Use matching paper and Actual size (100%) with Fit off. Check both 50 mm rulers. Cut the × openings first, then the outline, away from the remote. Test button travel and leave the signal window and essential controls clear. Use removable tape on the sides.</p></li>
+    </ol>
+    <p data-zh="纸罩只起视觉遮挡作用，仍可能按到下面的键。仅用于普通娱乐遥控器。">Paper hides keys but they can still be pressed. Use only on household entertainment remotes.</p>
+    <p data-zh="照片和编辑记录只保留在本页内存，刷新会清除。PDF 包含开孔、尺寸和你填入的标签，不包含照片。">Photos and edits live in this tab. Reloading clears them. PDFs include measurements, cutouts and your labels. Photos are excluded.</p>
+  </dialog>
+
+  <dialog id="calibrate" aria-labelledby="alignTitle">
+    <div class="row">
+      <h2 id="alignTitle" data-zh="对齐遥控器正面">Align the remote</h2>
+      <button class="bare" data-close title="Cancel" data-title="取消"><i data-i="x"></i></button>
+    </div>
+    <p><strong id="estimate" hidden data-zh="已估计轮廓，请检查四角。">Check the estimated outline.</strong> <span data-zh="拖动四个点围住量过的矩形。圆角处以两条直边的延长线交点为准。">Drag the four points to the corners of the area you measured. For rounded edges, imagine where the straight sides meet.</span></p>
+    <div class="alignBody">
+      <div id="photoArea">
+        <div id="frame">
+          <canvas id="calImage"></canvas>
+          <button title="Top left" data-title="左上">1</button>
+          <button title="Top right" data-title="右上">2</button>
+          <button title="Bottom right" data-title="右下">3</button>
+          <button title="Bottom left" data-title="左下">4</button>
+        </div>
+      </div>
+      <div class="alignTools">
+        <div class="row">
+          <button class="outline" id="rotate"><i data-i="rotate"></i><span data-zh="旋转">Rotate</span></button>
+          <button class="outline" id="fill" data-zh="整张照片">Full frame</button>
+        </div>
+        <div id="detail"><canvas width="240" height="240" id="loupe"></canvas><p data-zh="选中角点后轻点照片定位，或用方向键微调。">Select a corner, then tap the photo or nudge with arrow keys.</p></div>
+        <div class="pair">
+          <label><span data-zh="实测宽度">Face width</span><span class="unit"><input id="aw" type="number" min="20" max="110" step=".1" required inputmode="decimal" placeholder="20–110">mm</span></label>
+          <label><span data-zh="实测长度">Face length</span><span class="unit"><input id="ah" type="number" min="40" max="330" step=".1" required inputmode="decimal" placeholder="40–330">mm</span></label>
+        </div>
+        <p id="alignMessage" role="alert">
+          <span id="alignNew" data-zh="请正对平坦表面拍摄。使用新照片将清除当前开孔。">Use a flat, overhead view. Applying a new photo replaces your current cutouts.</span>
+          <span id="alignAgain" data-zh="重新对齐后，请再检查已有开孔。">Check existing cutouts again after realigning.</span>
+          <span id="alignInvalid" data-zh="请让四点按顺时针排列，避免交叉或过近。">Keep 1–4 clockwise, uncrossed and far enough apart.</span>
+          <span id="alignError" data-zh="无法校正，请尝试较小的照片。">Could not align the image. Try a smaller photo.</span>
+        </p>
+        <button class="primary" id="use" data-zh="使用照片">Use photo</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
